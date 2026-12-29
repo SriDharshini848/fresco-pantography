@@ -724,6 +724,52 @@
       ctx.restore();
     }
 
+    // Draw plaster drying progress bar & subtle wall drying tint on timed levels
+    if (activeLevel && activeLevel.dryTime && timeRemaining !== null && !menuVisible) {
+      const ratio = Math.max(0, Math.min(1, timeRemaining / activeLevel.dryTime));
+      const driedAmt = 1 - ratio;
+
+      // Subtle warm drying overlay over the right plaster panel
+      if (driedAmt > 0.05) {
+        ctx.save();
+        ctx.fillStyle = `rgba(184, 118, 68, ${driedAmt * 0.22})`;
+        ctx.fillRect(canvas.width / 2 + 10, 14, canvas.width / 2 - 24, canvas.height - 28);
+        ctx.restore();
+      }
+
+      // Visual progress bar at top of the plaster panel
+      const barX = canvas.width / 2 + 165;
+      const barY = 22;
+      const barW = 240;
+      const barH = 14;
+      const barColor = ratio > 0.5 ? "#3c7a57" : ratio > 0.25 ? "#c98a2c" : "#b84a39";
+
+      ctx.save();
+      ctx.fillStyle = "rgba(59, 47, 47, 0.22)";
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, barH, 7);
+      ctx.fill();
+
+      if (ratio > 0) {
+        ctx.fillStyle = barColor;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, Math.max(6, barW * ratio), barH, 7);
+        ctx.fill();
+      }
+
+      ctx.strokeStyle = "rgba(59, 47, 47, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, barH, 7);
+      ctx.stroke();
+
+      ctx.fillStyle = "#3b2f2f";
+      ctx.font = "bold 11px Georgia, serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`Dry: ${Math.ceil(timeRemaining)}s`, barX + barW + 52, barY + 11);
+      ctx.restore();
+    }
+
     requestAnimationFrame(render);
   }
 
