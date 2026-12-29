@@ -249,6 +249,10 @@
       pantograph.scale = Math.max(1.4, Number((pantograph.scale - 0.05).toFixed(2)));
     } else if (key === "]" || key === "=") {
       pantograph.scale = Math.min(2.15, Number((pantograph.scale + 0.05).toFixed(2)));
+    } else if (key === "q") {
+      pantograph.angle = Math.max(-0.44, pantograph.angle - (5 * Math.PI) / 180);
+    } else if (key === "e") {
+      pantograph.angle = Math.min(0.44, pantograph.angle + (5 * Math.PI) / 180);
     } else if (key === "c") {
       loadLevel(currentLevelIdx);
     }

@@ -10,15 +10,20 @@ class Pantograph {
     this.pivot = { x: pivotX, y: pivotY };
     this.offsetX = offsetX; // Kept for interface compatibility
     this.scale = scale;     // Enlargement factor (k > 1)
+    this.angle = 0;         // Adjustable rotation angle in radians
   }
 
-  // Exact homothetic scaling from fixed pivot O.
+  // Exact homothetic scaling + optional rotation around fixed pivot O.
   getBrushPoint(tracer) {
     const dx = tracer.x - this.pivot.x;
     const dy = tracer.y - this.pivot.y;
+    const cos = Math.cos(this.angle);
+    const sin = Math.sin(this.angle);
+    const rx = dx * cos - dy * sin;
+    const ry = dx * sin + dy * cos;
     return {
-      x: this.pivot.x + dx * this.scale,
-      y: this.pivot.y + dy * this.scale
+      x: this.pivot.x + rx * this.scale,
+      y: this.pivot.y + ry * this.scale
     };
   }
 
@@ -147,10 +152,11 @@ class Pantograph {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Scale label near the pivot
+    // Scale & angle readout near the pivot
+    const deg = Math.round((this.angle * 180) / Math.PI);
     ctx.fillStyle = "rgba(92, 67, 48, 0.85)";
     ctx.font = "bold 11px Georgia, serif";
-    ctx.fillText(`Scale ${this.scale.toFixed(2)}×`, O.x + 12, O.y + 4);
+    ctx.fillText(`Scale ${this.scale.toFixed(2)}×  •  ${deg}°`, O.x + 12, O.y + 4);
 
     ctx.restore();
   }
