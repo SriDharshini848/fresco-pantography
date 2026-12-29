@@ -565,10 +565,21 @@
       }
       if (activeLevel.tideCurrent) {
         tideElapsed += dt;
-        currentTideX = Math.sin(tideElapsed * activeLevel.tideCurrent.freq) * activeLevel.tideCurrent.strength;
-        const tideY = activeLevel.floodTide
-          ? Math.cos(tideElapsed * activeLevel.tideCurrent.freq * 1.15) * (activeLevel.tideCurrent.strength * 0.45)
+        // Dynamic 8-second cycle switching between EBB (calm) and FLOOD (strong surge)
+        const cycleLen = 8;
+        const cyclePos = tideElapsed % (cycleLen * 2);
+        const isDynamicFlood = activeLevel.floodTide || cyclePos >= cycleLen;
+        const secsToSwitch = Math.ceil(cycleLen - (cyclePos % cycleLen));
+        const mult = isDynamicFlood ? 1.35 : 0.85;
+
+        currentTideX = Math.sin(tideElapsed * activeLevel.tideCurrent.freq) * activeLevel.tideCurrent.strength * mult;
+        const tideY = isDynamicFlood
+          ? Math.cos(tideElapsed * activeLevel.tideCurrent.freq * 1.15) * (activeLevel.tideCurrent.strength * 0.42)
           : 0;
+
+        activeLevel._dynamicFlood = isDynamicFlood;
+        activeLevel._secsToSwitch = secsToSwitch;
+
         if (isDrawing || player.isPaintKeyHeld()) {
           pointer = clampToBlueprint({
             x: pointer.x + currentTideX * dt,
@@ -693,21 +704,23 @@
       }
     }
 
-    // Draw changing tide current indicator badge when active on this level
+    // Draw dynamic tide current indicator & upcoming switch countdown
     if (activeLevel && activeLevel.tideCurrent && !menuVisible) {
       ctx.save();
       const arrow = currentTideX >= 0 ? "→" : "←";
-      const label = activeLevel.floodTide
-        ? `FLOOD ${arrow} ${Math.abs(Math.round(currentTideX))}`
-        : `Tide ${arrow} ${Math.abs(Math.round(currentTideX))}`;
-      ctx.fillStyle = activeLevel.floodTide ? "rgba(148, 44, 44, 0.9)" : "rgba(44, 77, 117, 0.85)";
+      const isFloodNow = Boolean(activeLevel._dynamicFlood);
+      const nextState = isFloodNow ? "EBB" : "FLOOD";
+      const secs = activeLevel._secsToSwitch ?? 8;
+      const label = `${isFloodNow ? "FLOOD" : "EBB"} ${arrow} ${Math.abs(Math.round(currentTideX))}  |  ${nextState} in ${secs}s`;
+
+      ctx.fillStyle = isFloodNow ? "rgba(148, 44, 44, 0.92)" : "rgba(44, 77, 117, 0.88)";
       ctx.beginPath();
-      ctx.roundRect(canvas.width / 2 - 146, 20, 128, 24, 6);
+      ctx.roundRect(canvas.width / 2 - 220, 20, 206, 26, 6);
       ctx.fill();
       ctx.fillStyle = "#fffaf0";
       ctx.font = "bold 11px Georgia, serif";
       ctx.textAlign = "center";
-      ctx.fillText(label, canvas.width / 2 - 82, 36);
+      ctx.fillText(label, canvas.width / 2 - 117, 37);
       ctx.restore();
     }
 
