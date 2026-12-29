@@ -18,6 +18,11 @@
   const instructionsModal = document.getElementById("instructionsModal");
   const settingsModal = document.getElementById("settingsModal");
   const exitScreen = document.getElementById("exitScreen");
+  const victoryScreen = document.getElementById("victoryScreen");
+  const victoryScoreEl = document.getElementById("victoryScore");
+  const victoryLevelsEl = document.getElementById("victoryLevels");
+  const playAgainBtn = document.getElementById("playAgainBtn");
+  const victoryMenuBtn = document.getElementById("victoryMenuBtn");
 
   const playBtn = document.getElementById("playBtn");
   const instructionsBtn = document.getElementById("instructionsBtn");
@@ -163,6 +168,9 @@
         : `${getFeedbackMessage(currentAccuracy)} (+${lastLevelBonus} pts)`;
       statusEl.textContent = lvl && lvl.isGrandFinale ? "Grand Master!" : "Complete!";
       nextBtn.disabled = false;
+      if (lvl && lvl.isGrandFinale) {
+        setTimeout(showVictoryScreen, 1200);
+      }
     } else if (currentCoverage >= targetPct && !levelCompleted) {
       statusEl.textContent = `Need ${minAccuracy}% Acc`;
     }
@@ -311,7 +319,24 @@
     instructionsModal.classList.add("hidden");
     settingsModal.classList.add("hidden");
     exitScreen.classList.add("hidden");
+    victoryScreen.classList.add("hidden");
   }
+
+  function showVictoryScreen() {
+    hideAllOverlays();
+    victoryScoreEl.textContent = String(totalScore);
+    victoryLevelsEl.textContent = `${completedLevels.size} / ${window.FRESCO_LEVELS.length}`;
+    victoryScreen.classList.remove("hidden");
+  }
+
+  playAgainBtn.addEventListener("click", () => {
+    totalScore = 0;
+    scoreEl.textContent = "0";
+    completedLevels.clear();
+    hideAllOverlays();
+    loadLevel(0);
+  });
+  victoryMenuBtn.addEventListener("click", showMenu);
 
   function showMenu() {
     hideAllOverlays();
