@@ -92,7 +92,46 @@ window.FRESCO_LEVELS = [
     ]
   },
   {
-    name: "4. Circle",
+    name: "4. Flood Tide & Dual Brush",
+    dualBrush: true,
+    floodTide: true,
+    tideCurrent: { strength: 42, freq: 1.8 },
+    dryTime: 38,
+    obstacles: [
+      { cx: 250, cy: 165, w: 36, h: 10, ampX: 74, speed: 1.9, phase: 0 },
+      { cx: 250, cy: 265, w: 36, h: 10, ampX: 74, speed: 2.1, phase: Math.PI / 2 }
+    ],
+    hint: "Flood Tide! Dual brushes active & limited time — trace carefully through alternating currents.",
+    strokes: [
+      // Outer diamond frame
+      [
+        { x: 250, y: 120 },
+        { x: 338, y: 215 },
+        { x: 250, y: 310 },
+        { x: 162, y: 215 },
+        { x: 250, y: 120 }
+      ],
+      // Cross arms
+      [
+        { x: 250, y: 138 },
+        { x: 250, y: 292 }
+      ],
+      [
+        { x: 180, y: 215 },
+        { x: 320, y: 215 }
+      ],
+      // Inner sanctuary square
+      [
+        { x: 222, y: 187 },
+        { x: 278, y: 187 },
+        { x: 278, y: 243 },
+        { x: 222, y: 243 },
+        { x: 222, y: 187 }
+      ]
+    ]
+  },
+  {
+    name: "5. Circle",
     hint: "Trace slowly around the ring — hold Shift with keyboard for extra precision!",
     strokes: [
       Array.from({ length: 33 }, (_, i) => {

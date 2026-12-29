@@ -181,6 +181,20 @@
     paintCtx.moveTo(from.x, from.y);
     paintCtx.lineTo(to.x, to.y);
     paintCtx.stroke();
+    // Draw secondary connected brush when dualBrush is active (Level 4)
+    const activeLvl = window.FRESCO_LEVELS[currentLevelIdx];
+    if (activeLvl && activeLvl.dualBrush) {
+      paintCtx.save();
+      paintCtx.strokeStyle = pigmentColor;
+      paintCtx.globalAlpha = 0.55;
+      paintCtx.lineWidth = Math.max(4, brushSize - 2);
+      paintCtx.lineCap = "round";
+      paintCtx.beginPath();
+      paintCtx.moveTo(from.x + 28, from.y + 18);
+      paintCtx.lineTo(to.x + 28, to.y + 18);
+      paintCtx.stroke();
+      paintCtx.restore();
+    }
     paintCtx.restore();
   }
 
@@ -549,10 +563,13 @@
       if (activeLevel.tideCurrent) {
         tideElapsed += dt;
         currentTideX = Math.sin(tideElapsed * activeLevel.tideCurrent.freq) * activeLevel.tideCurrent.strength;
+        const tideY = activeLevel.floodTide
+          ? Math.cos(tideElapsed * activeLevel.tideCurrent.freq * 1.15) * (activeLevel.tideCurrent.strength * 0.45)
+          : 0;
         if (isDrawing || player.isPaintKeyHeld()) {
           pointer = clampToBlueprint({
             x: pointer.x + currentTideX * dt,
-            y: pointer.y
+            y: pointer.y + tideY * dt
           });
           player.x = pointer.x;
           player.y = pointer.y;
@@ -677,14 +694,17 @@
     if (activeLevel && activeLevel.tideCurrent && !menuVisible) {
       ctx.save();
       const arrow = currentTideX >= 0 ? "→" : "←";
-      ctx.fillStyle = "rgba(44, 77, 117, 0.85)";
+      const label = activeLevel.floodTide
+        ? `FLOOD ${arrow} ${Math.abs(Math.round(currentTideX))}`
+        : `Tide ${arrow} ${Math.abs(Math.round(currentTideX))}`;
+      ctx.fillStyle = activeLevel.floodTide ? "rgba(148, 44, 44, 0.9)" : "rgba(44, 77, 117, 0.85)";
       ctx.beginPath();
-      ctx.roundRect(canvas.width / 2 - 140, 20, 122, 24, 6);
+      ctx.roundRect(canvas.width / 2 - 146, 20, 128, 24, 6);
       ctx.fill();
       ctx.fillStyle = "#fffaf0";
       ctx.font = "bold 11px Georgia, serif";
       ctx.textAlign = "center";
-      ctx.fillText(`Tide ${arrow} ${Math.abs(Math.round(currentTideX))}`, canvas.width / 2 - 79, 36);
+      ctx.fillText(label, canvas.width / 2 - 82, 36);
       ctx.restore();
     }
 
