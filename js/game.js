@@ -4,6 +4,7 @@
 
   const levelNameEl = document.getElementById("levelName");
   const coverageEl = document.getElementById("coverageValue");
+  const accuracyEl = document.getElementById("accuracyValue");
   const statusEl = document.getElementById("statusValue");
   const resetBtn = document.getElementById("resetBtn");
   const nextBtn = document.getElementById("nextBtn");
@@ -50,6 +51,11 @@
   let lastBrush = null;
   let checkpoints = [];
   let levelCompleted = false;
+  let totalSamples = 0;
+  let onPathSamples = 0;
+  let feedbackText = "";
+  let currentAccuracy = 0;
+  let currentCoverage = 0;
 
   function buildCheckpoints(level) {
     const pts = [];
@@ -78,6 +84,11 @@
     checkpoints = buildCheckpoints(level);
     levelCompleted = false;
     lastBrush = null;
+    totalSamples = 0;
+    onPathSamples = 0;
+    feedbackText = "";
+    currentAccuracy = 0;
+    currentCoverage = 0;
 
     paintCtx.clearRect(0, 0, paintLayer.width, paintLayer.height);
     levelNameEl.textContent = level.name;
@@ -86,29 +97,52 @@
     updateCoverage();
   }
 
+  function getFeedbackMessage(accuracy) {
+    if (accuracy >= 88) return "Magnifico! Masterpiece Match!";
+    if (accuracy >= 75) return "Well Traced, Maestro!";
+    return "Good Trace — Try Next or Redo!";
+  }
+
   function updateCoverage() {
     if (checkpoints.length === 0) return;
     const hitCount = checkpoints.filter((c) => c.hit).length;
-    const pct = Math.round((hitCount / checkpoints.length) * 100);
-    coverageEl.textContent = `${pct}%`;
+    currentCoverage = Math.round((hitCount / checkpoints.length) * 100);
+    const precision = totalSamples > 0 ? Math.round((onPathSamples / totalSamples) * 100) : 0;
+    currentAccuracy = Math.round(currentCoverage * 0.65 + precision * 0.35);
 
-    if (pct >= targetPct && !levelCompleted) {
+    coverageEl.textContent = `${currentCoverage}%`;
+    accuracyEl.textContent = `${currentAccuracy}%`;
+
+    if (currentCoverage >= targetPct && !levelCompleted) {
       levelCompleted = true;
+      feedbackText = getFeedbackMessage(currentAccuracy);
       statusEl.textContent = "Complete!";
       nextBtn.disabled = false;
     }
   }
 
   function markCheckpointsNear(x, y) {
-    const radius = 18;
+    const hitRadius = 18;
+    const precisionRadius = 24;
+    let minDist = Infinity;
     let changed = false;
+
     for (const cp of checkpoints) {
-      if (!cp.hit && Math.hypot(cp.x - x, cp.y - y) <= radius) {
+      const d = Math.hypot(cp.x - x, cp.y - y);
+      if (d < minDist) minDist = d;
+      if (!cp.hit && d <= hitRadius) {
         cp.hit = true;
         changed = true;
       }
     }
-    if (changed) updateCoverage();
+
+    // Track drawing precision (how closely the player follows the blueprint shape)
+    totalSamples += 1;
+    if (minDist <= precisionRadius) {
+      onPathSamples += 1;
+    }
+
+    if (changed || totalSamples % 4 === 0) updateCoverage();
   }
 
   function getCanvasCoords(e) {
@@ -479,6 +513,34 @@
     const brush = pantograph.getBrushPoint(pointer);
     pantograph.draw(ctx, pointer, brush, activePainting, pigmentColor);
     player.draw(ctx, activePainting);
+
+    // Draw completion feedback banner when drawing matches the blueprint
+    if (levelCompleted && feedbackText) {
+      ctx.save();
+      const bx = canvas.width / 2 - 210;
+      const by = canvas.height - 84;
+      ctx.fillStyle = "rgba(253, 246, 231, 0.94)";
+      ctx.strokeStyle = "#b58d52";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, 420, 62, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#3b261d";
+      ctx.font = "bold 17px Georgia, serif";
+      ctx.fillText(feedbackText, canvas.width / 2, by + 26);
+
+      ctx.fillStyle = "#7a6855";
+      ctx.font = "13px Georgia, serif";
+      ctx.fillText(
+        `Coverage: ${currentCoverage}%  •  Accuracy: ${currentAccuracy}%  •  Click Next Fresco`,
+        canvas.width / 2,
+        by + 48
+      );
+      ctx.restore();
+    }
 
     requestAnimationFrame(render);
   }
