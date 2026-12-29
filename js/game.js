@@ -10,6 +10,7 @@
   const resetBtn = document.getElementById("resetBtn");
   const nextBtn = document.getElementById("nextBtn");
   const menuBtn = document.getElementById("menuBtn");
+  const levelProgressBar = document.getElementById("levelProgressBar");
   const swatches = document.querySelectorAll(".swatch");
 
   // Menu & modal elements
@@ -52,6 +53,7 @@
   let lastBrush = null;
   let checkpoints = [];
   let levelCompleted = false;
+  const completedLevels = new Set();
   let totalSamples = 0;
   let onPathSamples = 0;
   let feedbackText = "";
@@ -86,6 +88,22 @@
     return pts;
   }
 
+  function renderLevelProgress() {
+    if (!levelProgressBar) return;
+    levelProgressBar.innerHTML = "";
+    window.FRESCO_LEVELS.forEach((lvl, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "level-dot";
+      if (idx === currentLevelIdx) btn.classList.add("active");
+      else if (completedLevels.has(idx)) btn.classList.add("completed");
+      btn.textContent = String(idx + 1);
+      btn.title = lvl.name;
+      btn.addEventListener("click", () => loadLevel(idx));
+      levelProgressBar.appendChild(btn);
+    });
+  }
+
   function loadLevel(idx) {
     currentLevelIdx = idx % window.FRESCO_LEVELS.length;
     const level = window.FRESCO_LEVELS[currentLevelIdx];
@@ -108,6 +126,7 @@
     levelNameEl.textContent = level.name;
     nextBtn.disabled = true;
     statusEl.textContent = "Tracing";
+    renderLevelProgress();
     updateCoverage();
   }
 
@@ -130,6 +149,8 @@
     const minAccuracy = Math.max(55, targetPct - 15);
     if (currentCoverage >= targetPct && currentAccuracy >= minAccuracy && !levelCompleted) {
       levelCompleted = true;
+      completedLevels.add(currentLevelIdx);
+      renderLevelProgress();
       const lvl = window.FRESCO_LEVELS[currentLevelIdx];
       const basePts = lvl && lvl.isGrandFinale ? 300 : 100;
       const accBonus = currentAccuracy * 3;

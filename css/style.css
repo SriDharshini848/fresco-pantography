@@ -156,7 +156,63 @@ body {
   border-radius: 6px;
   border: 1px solid var(--border);
   cursor: pointer;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(59, 47, 47, 0.18);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(59, 47, 47, 0.2);
+}
+
+/* Level Progress Indicators */
+.level-progress-bar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.level-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #b58d52;
+  background: #f4ebd9;
+  color: #5c4330;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.level-dot:hover {
+  transform: scale(1.12);
+  background: #e8d3ae;
+}
+
+.level-dot.active {
+  background: var(--accent);
+  color: #fffaf0;
+  border-color: #7d2c20;
+  box-shadow: 0 0 0 3px rgba(184, 74, 57, 0.25);
+  transform: scale(1.1);
+}
+
+.level-dot.completed {
+  background: #3c7a57;
+  color: #fffaf0;
+  border-color: #29573d;
 }
 
 .btn-secondary {
