@@ -60,6 +60,7 @@
   let plasterDried = false;
   let tideElapsed = 0;
   let currentTideX = 0;
+  let bumpFlash = 0;
 
   function buildCheckpoints(level) {
     const pts = [];
@@ -97,6 +98,7 @@
     plasterDried = false;
     tideElapsed = 0;
     currentTideX = 0;
+    bumpFlash = 0;
 
     paintCtx.clearRect(0, 0, paintLayer.width, paintLayer.height);
     levelNameEl.textContent = level.name;
@@ -700,8 +702,18 @@
           pointer.y = oy + pushDir * (ob.h / 2 + 9);
           player.y = pointer.y;
           lastBrush = null;
+          bumpFlash = 0.35;
         }
       }
+    }
+
+    // Brief bump warning vignette when colliding with an obstacle
+    if (bumpFlash > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(184, 52, 42, ${bumpFlash * 0.5})`;
+      ctx.fillRect(14, 14, canvas.width / 2 - 24, canvas.height - 28);
+      ctx.restore();
+      bumpFlash = Math.max(0, bumpFlash - dt * 1.4);
     }
 
     // Draw dynamic tide current indicator & upcoming switch countdown
