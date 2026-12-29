@@ -460,6 +460,24 @@
     }
     ctx.restore();
 
+    // Pulsing START marker on the first point of the blueprint (great for beginners)
+    if (!levelCompleted && level.strokes.length > 0 && level.strokes[0].length > 0) {
+      const startPt = level.strokes[0][0];
+      const pulse = 9 + Math.sin(performance.now() / 260) * 3;
+      ctx.save();
+      ctx.strokeStyle = "rgba(184, 74, 57, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(startPt.x, startPt.y, pulse, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#b84a39";
+      ctx.font = "bold 10px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("START", startPt.x, startPt.y - 14);
+      ctx.restore();
+    }
+
     // Scaled faint guide on the large plaster wall using the true pantograph formula
     ctx.save();
     ctx.strokeStyle = "rgba(122, 104, 85, 0.22)";
@@ -523,7 +541,8 @@
     pantograph.draw(ctx, pointer, brush, activePainting, pigmentColor);
     player.draw(ctx, activePainting);
 
-    // Draw completion feedback banner when drawing matches the blueprint
+    // Draw completion feedback banner OR gentle tutorial tip banner
+    const activeLevel = window.FRESCO_LEVELS[currentLevelIdx];
     if (levelCompleted && feedbackText) {
       ctx.save();
       const bx = canvas.width / 2 - 210;
@@ -548,6 +567,23 @@
         canvas.width / 2,
         by + 48
       );
+      ctx.restore();
+    } else if (activeLevel && activeLevel.hint) {
+      ctx.save();
+      const bx = canvas.width / 2 - 280;
+      const by = canvas.height - 54;
+      ctx.fillStyle = "rgba(253, 246, 231, 0.88)";
+      ctx.strokeStyle = "rgba(181, 141, 82, 0.75)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, 560, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#4a3525";
+      ctx.font = "13px Georgia, serif";
+      ctx.fillText(activeLevel.hint, canvas.width / 2, by + 21);
       ctx.restore();
     }
 

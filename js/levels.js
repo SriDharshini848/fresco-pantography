@@ -4,7 +4,28 @@
 
 window.FRESCO_LEVELS = [
   {
-    name: "1. Circle",
+    name: "1. Tutorial: Simple Line & Box",
+    isTutorial: true,
+    hint: "Drag the small blue point (or press WASD/Arrows + Space) from the pulsing START dot.",
+    strokes: [
+      // Friendly straight horizontal guide line to practice
+      [
+        { x: 195, y: 185 },
+        { x: 305, y: 185 }
+      ],
+      // Simple open square below it
+      [
+        { x: 205, y: 215 },
+        { x: 295, y: 215 },
+        { x: 295, y: 270 },
+        { x: 205, y: 270 },
+        { x: 205, y: 215 }
+      ]
+    ]
+  },
+  {
+    name: "2. Circle",
+    hint: "Trace slowly around the ring — hold Shift with keyboard for extra precision!",
     strokes: [
       Array.from({ length: 33 }, (_, i) => {
         const a = (i / 32) * Math.PI * 2;
