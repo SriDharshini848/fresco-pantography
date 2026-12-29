@@ -123,8 +123,11 @@
 
     if (currentCoverage >= targetPct && !levelCompleted) {
       levelCompleted = true;
-      feedbackText = getFeedbackMessage(currentAccuracy);
-      statusEl.textContent = "Complete!";
+      const lvl = window.FRESCO_LEVELS[currentLevelIdx];
+      feedbackText = lvl && lvl.isGrandFinale
+        ? "★ Grand Master of the Dome! Finale Complete! ★"
+        : getFeedbackMessage(currentAccuracy);
+      statusEl.textContent = lvl && lvl.isGrandFinale ? "Grand Master!" : "Complete!";
       nextBtn.disabled = false;
     }
   }

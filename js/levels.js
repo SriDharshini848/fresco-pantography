@@ -131,7 +131,47 @@ window.FRESCO_LEVELS = [
     ]
   },
   {
-    name: "5. Circle",
+    name: "5. Grand Dome Finale",
+    isGrandFinale: true,
+    hasSplitLanes: true,
+    dualBrush: true,
+    floodTide: true,
+    tideCurrent: { strength: 46, freq: 2.0 },
+    dryTime: 50,
+    obstacles: [
+      { cx: 250, cy: 150, w: 36, h: 10, ampX: 70, speed: 2.0, phase: 0 },
+      { cx: 250, cy: 218, w: 42, h: 10, ampX: 76, speed: 2.3, phase: Math.PI / 2 },
+      { cx: 250, cy: 280, w: 36, h: 10, ampX: 70, speed: 2.1, phase: Math.PI }
+    ],
+    hint: "FINALE: Complete both the Grand Arch & Royal Star inside the Dome before the plaster dries!",
+    strokes: [
+      // Upper lane: Grand Dome Arch
+      [
+        { x: 205, y: 196 },
+        { x: 205, y: 152 },
+        { x: 222, y: 128 },
+        { x: 250, y: 118 },
+        { x: 278, y: 128 },
+        { x: 295, y: 152 },
+        { x: 295, y: 196 }
+      ],
+      [{ x: 188, y: 196 }, { x: 312, y: 196 }],
+      // Lower lane: Royal 4-Point Star
+      [
+        { x: 250, y: 234 },
+        { x: 266, y: 264 },
+        { x: 300, y: 276 },
+        { x: 266, y: 288 },
+        { x: 250, y: 318 },
+        { x: 234, y: 288 },
+        { x: 200, y: 276 },
+        { x: 234, y: 264 },
+        { x: 250, y: 234 }
+      ]
+    ]
+  },
+  {
+    name: "6. Circle",
     hint: "Trace slowly around the ring — hold Shift with keyboard for extra precision!",
     strokes: [
       Array.from({ length: 33 }, (_, i) => {
