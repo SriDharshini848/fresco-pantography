@@ -26,11 +26,75 @@
           <span class="hud-label">Status</span>
           <span id="statusValue" class="hud-value">Tracing</span>
         </div>
+        <button id="menuBtn" class="btn btn-secondary btn-sm" title="Return to Main Menu">Menu</button>
       </div>
     </header>
 
     <main class="canvas-wrapper">
       <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <!-- Starting Screen Overlay -->
+      <div id="startScreen" class="overlay-screen">
+        <div class="menu-card">
+          <p class="menu-eyebrow">Renaissance Art &amp; Mechanics</p>
+          <h2 class="menu-title">Fresco Pantography</h2>
+          <p class="menu-tagline">Trace the blueprint. Let the pantograph paint the ancient fresco.</p>
+
+          <div class="menu-buttons">
+            <button id="playBtn" class="btn btn-primary btn-menu">Play</button>
+            <button id="instructionsBtn" class="btn btn-secondary btn-menu">Instructions</button>
+            <button id="settingsBtn" class="btn btn-secondary btn-menu">Settings</button>
+            <button id="exitBtn" class="btn btn-outline btn-menu">Exit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions Modal -->
+      <div id="instructionsModal" class="overlay-screen hidden">
+        <div class="modal-card">
+          <h3>How to Play</h3>
+          <ul class="instructions-list">
+            <li><strong>Trace:</strong> Hold down your mouse or finger and trace along the dashed blueprint on the <em>left</em> side.</li>
+            <li><strong>Paint:</strong> The mechanical pantograph automatically moves the brush and paints the fresco on the <em>right</em> plaster wall.</li>
+            <li><strong>Pigments:</strong> Pick from Terracotta, Ultramarine, Yellow Ochre, or Verdigris anytime.</li>
+            <li><strong>Complete:</strong> Reach the target coverage percentage to unlock the <strong>Next Fresco</strong>.</li>
+          </ul>
+          <button id="closeInstructionsBtn" class="btn btn-primary">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="settingsModal" class="overlay-screen hidden">
+        <div class="modal-card">
+          <h3>Settings</h3>
+          <div class="settings-group">
+            <label for="brushSizeSelect">Brush Size</label>
+            <select id="brushSizeSelect">
+              <option value="6">Fine</option>
+              <option value="9" selected>Medium</option>
+              <option value="14">Bold</option>
+            </select>
+          </div>
+          <div class="settings-group">
+            <label for="targetPctSelect">Completion Target</label>
+            <select id="targetPctSelect">
+              <option value="60">60% (Relaxed)</option>
+              <option value="75" selected>75% (Standard)</option>
+              <option value="90">90% (Master)</option>
+            </select>
+          </div>
+          <button id="closeSettingsBtn" class="btn btn-primary">Save &amp; Back</button>
+        </div>
+      </div>
+
+      <!-- Exit Screen -->
+      <div id="exitScreen" class="overlay-screen hidden">
+        <div class="modal-card">
+          <h3>Farewell, Maestro!</h3>
+          <p class="exit-text">Thank you for playing <strong>Fresco Pantography</strong>. You can safely close this browser tab or return to the menu.</p>
+          <button id="backFromExitBtn" class="btn btn-primary">Back to Menu</button>
+        </div>
+      </div>
     </main>
 
     <footer class="controls-bar">

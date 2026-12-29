@@ -7,7 +7,25 @@
   const statusEl = document.getElementById("statusValue");
   const resetBtn = document.getElementById("resetBtn");
   const nextBtn = document.getElementById("nextBtn");
+  const menuBtn = document.getElementById("menuBtn");
   const swatches = document.querySelectorAll(".swatch");
+
+  // Menu & modal elements
+  const startScreen = document.getElementById("startScreen");
+  const instructionsModal = document.getElementById("instructionsModal");
+  const settingsModal = document.getElementById("settingsModal");
+  const exitScreen = document.getElementById("exitScreen");
+
+  const playBtn = document.getElementById("playBtn");
+  const instructionsBtn = document.getElementById("instructionsBtn");
+  const settingsBtn = document.getElementById("settingsBtn");
+  const exitBtn = document.getElementById("exitBtn");
+  const closeInstructionsBtn = document.getElementById("closeInstructionsBtn");
+  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  const backFromExitBtn = document.getElementById("backFromExitBtn");
+
+  const brushSizeSelect = document.getElementById("brushSizeSelect");
+  const targetPctSelect = document.getElementById("targetPctSelect");
 
   // Offscreen layer for persistent fresco paint strokes
   const paintLayer = document.createElement("canvas");
@@ -20,6 +38,8 @@
 
   let currentLevelIdx = 0;
   let pigmentColor = "#b84a39";
+  let brushSize = 9;
+  let targetPct = 75;
   let isDrawing = false;
   let pointer = { x: 230, y: 270 };
   let lastBrush = null;
@@ -67,7 +87,7 @@
     const pct = Math.round((hitCount / checkpoints.length) * 100);
     coverageEl.textContent = `${pct}%`;
 
-    if (pct >= 75 && !levelCompleted) {
+    if (pct >= targetPct && !levelCompleted) {
       levelCompleted = true;
       statusEl.textContent = "Complete!";
       nextBtn.disabled = false;
@@ -106,7 +126,7 @@
   function paintSegment(from, to) {
     paintCtx.save();
     paintCtx.strokeStyle = pigmentColor;
-    paintCtx.lineWidth = 9;
+    paintCtx.lineWidth = brushSize;
     paintCtx.lineCap = "round";
     paintCtx.lineJoin = "round";
     paintCtx.globalAlpha = 0.85;
@@ -154,6 +174,47 @@
 
   resetBtn.addEventListener("click", () => loadLevel(currentLevelIdx));
   nextBtn.addEventListener("click", () => loadLevel(currentLevelIdx + 1));
+
+  // Screen navigation helpers
+  function hideAllOverlays() {
+    startScreen.classList.add("hidden");
+    instructionsModal.classList.add("hidden");
+    settingsModal.classList.add("hidden");
+    exitScreen.classList.add("hidden");
+  }
+
+  function showMenu() {
+    hideAllOverlays();
+    startScreen.classList.remove("hidden");
+    isDrawing = false;
+    lastBrush = null;
+  }
+
+  playBtn.addEventListener("click", () => hideAllOverlays());
+  menuBtn.addEventListener("click", showMenu);
+
+  instructionsBtn.addEventListener("click", () => {
+    hideAllOverlays();
+    instructionsModal.classList.remove("hidden");
+  });
+  closeInstructionsBtn.addEventListener("click", showMenu);
+
+  settingsBtn.addEventListener("click", () => {
+    hideAllOverlays();
+    settingsModal.classList.remove("hidden");
+  });
+  closeSettingsBtn.addEventListener("click", () => {
+    brushSize = Number(brushSizeSelect.value) || 9;
+    targetPct = Number(targetPctSelect.value) || 75;
+    updateCoverage();
+    showMenu();
+  });
+
+  exitBtn.addEventListener("click", () => {
+    hideAllOverlays();
+    exitScreen.classList.remove("hidden");
+  });
+  backFromExitBtn.addEventListener("click", showMenu);
 
   function drawDome(cx, baseY, radius, height, color, ribColor) {
     ctx.save();
