@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresco Pantography</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="game-header">
+      <div class="title-block">
+        <h1>Fresco Pantography</h1>
+        <p class="subtitle">Trace the blueprint on the left — the pantograph paints the fresco on the right.</p>
+      </div>
+      <div class="hud">
+        <div class="hud-item">
+          <span class="hud-label">Fresco</span>
+          <span id="levelName" class="hud-value">1 / 4</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Coverage</span>
+          <span id="coverageValue" class="hud-value">0%</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Status</span>
+          <span id="statusValue" class="hud-value">Tracing</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+    </main>
+
+    <footer class="controls-bar">
+      <div class="pigment-picker" aria-label="Pigment Colors">
+        <span class="control-label">Pigment:</span>
+        <button class="swatch active" data-color="#b84a39" title="Terracotta" style="background:#b84a39;"></button>
+        <button class="swatch" data-color="#2c4d75" title="Ultramarine" style="background:#2c4d75;"></button>
+        <button class="swatch" data-color="#c98a2c" title="Yellow Ochre" style="background:#c98a2c;"></button>
+        <button class="swatch" data-color="#3c7a57" title="Verdigris" style="background:#3c7a57;"></button>
+      </div>
+
+      <div class="action-buttons">
+        <button id="resetBtn" class="btn btn-secondary">Clear Plaster</button>
+        <button id="nextBtn" class="btn btn-primary" disabled>Next Fresco</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/pantograph.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
