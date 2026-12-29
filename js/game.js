@@ -5,6 +5,7 @@
   const levelNameEl = document.getElementById("levelName");
   const coverageEl = document.getElementById("coverageValue");
   const accuracyEl = document.getElementById("accuracyValue");
+  const scoreEl = document.getElementById("scoreValue");
   const statusEl = document.getElementById("statusValue");
   const resetBtn = document.getElementById("resetBtn");
   const nextBtn = document.getElementById("nextBtn");
@@ -56,6 +57,8 @@
   let feedbackText = "";
   let currentAccuracy = 0;
   let currentCoverage = 0;
+  let totalScore = 0;
+  let lastLevelBonus = 0;
   let timeRemaining = null;
   let plasterDried = false;
   let tideElapsed = 0;
@@ -94,7 +97,8 @@
     feedbackText = "";
     currentAccuracy = 0;
     currentCoverage = 0;
-    timeRemaining = level.dryTime || null;
+    lastLevelBonus = 0;
+    timeRemaining = level.dryTime || 60;
     plasterDried = false;
     tideElapsed = 0;
     currentTideX = 0;
@@ -127,9 +131,15 @@
     if (currentCoverage >= targetPct && currentAccuracy >= minAccuracy && !levelCompleted) {
       levelCompleted = true;
       const lvl = window.FRESCO_LEVELS[currentLevelIdx];
+      const basePts = lvl && lvl.isGrandFinale ? 300 : 100;
+      const accBonus = currentAccuracy * 3;
+      const speedBonus = Math.ceil(timeRemaining || 0) * 5;
+      lastLevelBonus = basePts + accBonus + speedBonus;
+      totalScore += lastLevelBonus;
+      scoreEl.textContent = String(totalScore);
       feedbackText = lvl && lvl.isGrandFinale
-        ? "★ Grand Master of the Dome! Finale Complete! ★"
-        : getFeedbackMessage(currentAccuracy);
+        ? `★ Grand Master! +${lastLevelBonus} pts ★`
+        : `${getFeedbackMessage(currentAccuracy)} (+${lastLevelBonus} pts)`;
       statusEl.textContent = lvl && lvl.isGrandFinale ? "Grand Master!" : "Complete!";
       nextBtn.disabled = false;
     } else if (currentCoverage >= targetPct && !levelCompleted) {
@@ -744,8 +754,9 @@
     }
 
     // Draw plaster drying progress bar & subtle wall drying tint on timed levels
-    if (activeLevel && activeLevel.dryTime && timeRemaining !== null && !menuVisible) {
-      const ratio = Math.max(0, Math.min(1, timeRemaining / activeLevel.dryTime));
+    const effectiveDryTime = (activeLevel && activeLevel.dryTime) || 60;
+    if (activeLevel && timeRemaining !== null && !menuVisible) {
+      const ratio = Math.max(0, Math.min(1, timeRemaining / effectiveDryTime));
       const driedAmt = 1 - ratio;
 
       // Subtle warm drying overlay over the right plaster panel
