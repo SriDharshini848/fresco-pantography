@@ -24,7 +24,31 @@ window.FRESCO_LEVELS = [
     ]
   },
   {
-    name: "2. Circle",
+    name: "2. Twin Lanes & Tide",
+    hasSplitLanes: true,
+    tideCurrent: { strength: 22, freq: 0.9 },
+    dryTime: 45,
+    hint: "Two lanes! Watch the shifting tide arrow and finish both shapes before the plaster dries.",
+    strokes: [
+      // Upper lane target: Triangle
+      [
+        { x: 250, y: 120 },
+        { x: 300, y: 192 },
+        { x: 200, y: 192 },
+        { x: 250, y: 120 }
+      ],
+      // Lower lane target: Diamond
+      [
+        { x: 250, y: 242 },
+        { x: 302, y: 280 },
+        { x: 250, y: 318 },
+        { x: 198, y: 280 },
+        { x: 250, y: 242 }
+      ]
+    ]
+  },
+  {
+    name: "3. Circle",
     hint: "Trace slowly around the ring — hold Shift with keyboard for extra precision!",
     strokes: [
       Array.from({ length: 33 }, (_, i) => {

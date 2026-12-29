@@ -56,6 +56,10 @@
   let feedbackText = "";
   let currentAccuracy = 0;
   let currentCoverage = 0;
+  let timeRemaining = null;
+  let plasterDried = false;
+  let tideElapsed = 0;
+  let currentTideX = 0;
 
   function buildCheckpoints(level) {
     const pts = [];
@@ -89,6 +93,10 @@
     feedbackText = "";
     currentAccuracy = 0;
     currentCoverage = 0;
+    timeRemaining = level.dryTime || null;
+    plasterDried = false;
+    tideElapsed = 0;
+    currentTideX = 0;
 
     paintCtx.clearRect(0, 0, paintLayer.width, paintLayer.height);
     levelNameEl.textContent = level.name;
@@ -460,6 +468,24 @@
     }
     ctx.restore();
 
+    // Split drawing lanes divider for Level 2
+    if (level.hasSplitLanes) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(184, 74, 57, 0.5)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 6]);
+      ctx.beginPath();
+      ctx.moveTo(26, 218);
+      ctx.lineTo(canvas.width / 2 - 22, 218);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(122, 68, 52, 0.85)";
+      ctx.font = "bold 10px Georgia, serif";
+      ctx.fillText("UPPER LANE", 30, 108);
+      ctx.fillText("LOWER LANE", 30, 236);
+      ctx.restore();
+    }
+
     // Pulsing START marker on the first point of the blueprint (great for beginners)
     if (!levelCompleted && level.strokes.length > 0 && level.strokes[0].length > 0) {
       const startPt = level.strokes[0][0];
@@ -507,8 +533,37 @@
       || !settingsModal.classList.contains("hidden")
       || !exitScreen.classList.contains("hidden");
 
-    const keyPainting = !menuVisible && player.isPaintKeyHeld();
-    if (!menuVisible && player.update(dt, BOUNDS)) {
+    const activeLevel = window.FRESCO_LEVELS[currentLevelIdx];
+
+    // Update plaster drying timer and changing tide current when active
+    if (!menuVisible && !levelCompleted && !plasterDried && activeLevel) {
+      if (timeRemaining !== null) {
+        timeRemaining = Math.max(0, timeRemaining - dt);
+        statusEl.textContent = `${Math.ceil(timeRemaining)}s`;
+        if (timeRemaining === 0) {
+          plasterDried = true;
+          feedbackText = "Plaster Dried! Click Clear Plaster to retry.";
+          statusEl.textContent = "Dried!";
+        }
+      }
+      if (activeLevel.tideCurrent) {
+        tideElapsed += dt;
+        currentTideX = Math.sin(tideElapsed * activeLevel.tideCurrent.freq) * activeLevel.tideCurrent.strength;
+        if (isDrawing || player.isPaintKeyHeld()) {
+          pointer = clampToBlueprint({
+            x: pointer.x + currentTideX * dt,
+            y: pointer.y
+          });
+          player.x = pointer.x;
+          player.y = pointer.y;
+        }
+      } else {
+        currentTideX = 0;
+      }
+    }
+
+    const keyPainting = !menuVisible && !plasterDried && player.isPaintKeyHeld();
+    if (!menuVisible && !plasterDried && player.update(dt, BOUNDS)) {
       pointer = { x: player.x, y: player.y };
     }
 
@@ -542,8 +597,7 @@
     player.draw(ctx, activePainting);
 
     // Draw completion feedback banner OR gentle tutorial tip banner
-    const activeLevel = window.FRESCO_LEVELS[currentLevelIdx];
-    if (levelCompleted && feedbackText) {
+    if ((levelCompleted || plasterDried) && feedbackText) {
       ctx.save();
       const bx = canvas.width / 2 - 210;
       const by = canvas.height - 84;
@@ -584,6 +638,21 @@
       ctx.fillStyle = "#4a3525";
       ctx.font = "13px Georgia, serif";
       ctx.fillText(activeLevel.hint, canvas.width / 2, by + 21);
+      ctx.restore();
+    }
+
+    // Draw changing tide current indicator badge when active on this level
+    if (activeLevel && activeLevel.tideCurrent && !menuVisible) {
+      ctx.save();
+      const arrow = currentTideX >= 0 ? "→" : "←";
+      ctx.fillStyle = "rgba(44, 77, 117, 0.85)";
+      ctx.beginPath();
+      ctx.roundRect(canvas.width / 2 - 140, 20, 122, 24, 6);
+      ctx.fill();
+      ctx.fillStyle = "#fffaf0";
+      ctx.font = "bold 11px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`Tide ${arrow} ${Math.abs(Math.round(currentTideX))}`, canvas.width / 2 - 79, 36);
       ctx.restore();
     }
 
