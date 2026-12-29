@@ -123,7 +123,8 @@
     coverageEl.textContent = `${currentCoverage}%`;
     accuracyEl.textContent = `${currentAccuracy}%`;
 
-    if (currentCoverage >= targetPct && !levelCompleted) {
+    const minAccuracy = Math.max(55, targetPct - 15);
+    if (currentCoverage >= targetPct && currentAccuracy >= minAccuracy && !levelCompleted) {
       levelCompleted = true;
       const lvl = window.FRESCO_LEVELS[currentLevelIdx];
       feedbackText = lvl && lvl.isGrandFinale
@@ -131,6 +132,8 @@
         : getFeedbackMessage(currentAccuracy);
       statusEl.textContent = lvl && lvl.isGrandFinale ? "Grand Master!" : "Complete!";
       nextBtn.disabled = false;
+    } else if (currentCoverage >= targetPct && !levelCompleted) {
+      statusEl.textContent = `Need ${minAccuracy}% Acc`;
     }
   }
 
