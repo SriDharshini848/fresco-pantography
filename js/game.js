@@ -417,16 +417,19 @@
     }
     ctx.restore();
 
-    // Subtle faint guide on the plaster side too
+    // Scaled faint guide on the large plaster wall using the true pantograph formula
     ctx.save();
-    ctx.strokeStyle = "rgba(122, 104, 85, 0.14)";
-    ctx.lineWidth = 4;
-    ctx.setLineDash([4, 8]);
+    ctx.strokeStyle = "rgba(122, 104, 85, 0.22)";
+    ctx.lineWidth = 5;
+    ctx.setLineDash([6, 8]);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     for (const stroke of level.strokes) {
       ctx.beginPath();
       stroke.forEach((pt, i) => {
-        if (i === 0) ctx.moveTo(pt.x + OFFSET_X, pt.y);
-        else ctx.lineTo(pt.x + OFFSET_X, pt.y);
+        const scaled = pantograph.getBrushPoint(pt);
+        if (i === 0) ctx.moveTo(scaled.x, scaled.y);
+        else ctx.lineTo(scaled.x, scaled.y);
       });
       ctx.stroke();
     }

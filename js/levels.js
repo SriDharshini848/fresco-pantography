@@ -1,99 +1,121 @@
-// Fresco level definitions.
-// Coordinates are defined in the left blueprint zone: x in [60..380], y in [80..460].
+// Miniature blueprint fresco levels.
+// Coordinates are defined in the left blueprint zone: x in [120..340], y in [110..330]
+// so the scaled pantograph (1.85x from pivot O) projects cleanly onto the right plaster wall.
 
 window.FRESCO_LEVELS = [
   {
-    name: "1. Classical Arch",
+    name: "1. Circle",
     strokes: [
-      // Left pillar + arch + right pillar
+      Array.from({ length: 33 }, (_, i) => {
+        const a = (i / 32) * Math.PI * 2;
+        return { x: 250 + Math.cos(a) * 58, y: 215 + Math.sin(a) * 58 };
+      })
+    ]
+  },
+  {
+    name: "2. Triangle",
+    strokes: [
       [
-        { x: 140, y: 400 },
-        { x: 140, y: 230 },
-        { x: 155, y: 175 },
-        { x: 190, y: 140 },
-        { x: 230, y: 130 },
-        { x: 270, y: 140 },
-        { x: 305, y: 175 },
-        { x: 320, y: 230 },
-        { x: 320, y: 400 }
-      ],
-      // Base line
-      [
-        { x: 115, y: 400 },
-        { x: 345, y: 400 }
+        { x: 250, y: 155 },
+        { x: 315, y: 265 },
+        { x: 185, y: 265 },
+        { x: 250, y: 155 }
       ]
     ]
   },
   {
-    name: "2. Sunburst",
+    name: "3. Square",
     strokes: [
-      // Center circle
+      [
+        { x: 195, y: 160 },
+        { x: 305, y: 160 },
+        { x: 305, y: 270 },
+        { x: 195, y: 270 },
+        { x: 195, y: 160 }
+      ],
+      // Inner diamond motif
+      [
+        { x: 250, y: 175 },
+        { x: 290, y: 215 },
+        { x: 250, y: 255 },
+        { x: 210, y: 215 },
+        { x: 250, y: 175 }
+      ]
+    ]
+  },
+  {
+    name: "4. Classical Arch",
+    strokes: [
+      [
+        { x: 205, y: 280 },
+        { x: 205, y: 205 },
+        { x: 215, y: 175 },
+        { x: 232, y: 160 },
+        { x: 250, y: 155 },
+        { x: 268, y: 160 },
+        { x: 285, y: 175 },
+        { x: 295, y: 205 },
+        { x: 295, y: 280 }
+      ],
+      [
+        { x: 190, y: 280 },
+        { x: 310, y: 280 }
+      ]
+    ]
+  },
+  {
+    name: "5. Sunburst",
+    strokes: [
       Array.from({ length: 25 }, (_, i) => {
         const a = (i / 24) * Math.PI * 2;
-        return { x: 230 + Math.cos(a) * 55, y: 270 + Math.sin(a) * 55 };
+        return { x: 250 + Math.cos(a) * 32, y: 215 + Math.sin(a) * 32 };
       }),
-      // Rays
-      [{ x: 230, y: 190 }, { x: 230, y: 135 }],
-      [{ x: 230, y: 350 }, { x: 230, y: 405 }],
-      [{ x: 150, y: 270 }, { x: 95, y: 270 }],
-      [{ x: 310, y: 270 }, { x: 365, y: 270 }],
-      [{ x: 175, y: 215 }, { x: 135, y: 175 }],
-      [{ x: 285, y: 215 }, { x: 325, y: 175 }],
-      [{ x: 175, y: 325 }, { x: 135, y: 365 }],
-      [{ x: 285, y: 325 }, { x: 325, y: 365 }]
+      [{ x: 250, y: 172 }, { x: 250, y: 145 }],
+      [{ x: 250, y: 258 }, { x: 250, y: 285 }],
+      [{ x: 207, y: 215 }, { x: 180, y: 215 }],
+      [{ x: 293, y: 215 }, { x: 320, y: 215 }],
+      [{ x: 220, y: 185 }, { x: 198, y: 163 }],
+      [{ x: 280, y: 185 }, { x: 302, y: 163 }],
+      [{ x: 220, y: 245 }, { x: 198, y: 267 }],
+      [{ x: 280, y: 245 }, { x: 302, y: 267 }]
     ]
   },
   {
-    name: "3. Amphora Vase",
+    name: "6. Amphora Vase",
     strokes: [
-      // Left silhouette
       [
-        { x: 205, y: 140 },
-        { x: 215, y: 185 },
-        { x: 170, y: 245 },
-        { x: 165, y: 315 },
-        { x: 195, y: 385 },
-        { x: 230, y: 400 },
-        { x: 265, y: 385 },
-        { x: 295, y: 315 },
-        { x: 290, y: 245 },
-        { x: 245, y: 185 },
-        { x: 255, y: 140 }
+        { x: 238, y: 155 },
+        { x: 242, y: 178 },
+        { x: 218, y: 206 },
+        { x: 216, y: 242 },
+        { x: 232, y: 274 },
+        { x: 250, y: 282 },
+        { x: 268, y: 274 },
+        { x: 284, y: 242 },
+        { x: 282, y: 206 },
+        { x: 258, y: 178 },
+        { x: 262, y: 155 }
       ],
-      // Rim
-      [
-        { x: 195, y: 140 },
-        { x: 265, y: 140 }
-      ],
-      // Left handle
-      [
-        { x: 210, y: 165 },
-        { x: 165, y: 175 },
-        { x: 172, y: 235 }
-      ],
-      // Right handle
-      [
-        { x: 250, y: 165 },
-        { x: 295, y: 175 },
-        { x: 288, y: 235 }
-      ]
+      [{ x: 232, y: 155 }, { x: 268, y: 155 }],
+      [{ x: 240, y: 170 }, { x: 218, y: 176 }, { x: 220, y: 202 }],
+      [{ x: 260, y: 170 }, { x: 282, y: 176 }, { x: 280, y: 202 }]
     ]
   },
   {
-    name: "4. Renaissance Star",
+    name: "7. Renaissance Star",
     strokes: [
       [
-        { x: 230, y: 130 },
-        { x: 265, y: 225 },
-        { x: 360, y: 230 },
-        { x: 285, y: 290 },
-        { x: 315, y: 385 },
-        { x: 230, y: 330 },
-        { x: 145, y: 385 },
-        { x: 175, y: 290 },
-        { x: 100, y: 230 },
-        { x: 195, y: 225 },
-        { x: 230, y: 130 }
+        { x: 250, y: 145 },
+        { x: 268, y: 195 },
+        { x: 320, y: 198 },
+        { x: 279, y: 228 },
+        { x: 295, y: 278 },
+        { x: 250, y: 248 },
+        { x: 205, y: 278 },
+        { x: 221, y: 228 },
+        { x: 180, y: 198 },
+        { x: 232, y: 195 },
+        { x: 250, y: 145 }
       ]
     ]
   }
