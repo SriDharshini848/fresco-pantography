@@ -34,7 +34,12 @@
   const paintCtx = paintLayer.getContext("2d");
 
   const OFFSET_X = 480;
+  const BOUNDS = { minX: 40, maxX: 440, minY: 40, maxY: 500 };
   const pantograph = new window.Pantograph(60, 70, OFFSET_X);
+  const player = new window.Player(230, 270);
+
+  let lastFrameTime = performance.now();
+  let wasKeyPainting = false;
 
   let currentLevelIdx = 0;
   let pigmentColor = "#b84a39";
@@ -118,8 +123,8 @@
 
   function clampToBlueprint(pt) {
     return {
-      x: Math.max(40, Math.min(440, pt.x)),
-      y: Math.max(40, Math.min(500, pt.y))
+      x: Math.max(BOUNDS.minX, Math.min(BOUNDS.maxX, pt.x)),
+      y: Math.max(BOUNDS.minY, Math.min(BOUNDS.maxY, pt.y))
     };
   }
 
@@ -140,6 +145,8 @@
   canvas.addEventListener("pointerdown", (e) => {
     isDrawing = true;
     pointer = clampToBlueprint(getCanvasCoords(e));
+    player.x = pointer.x;
+    player.y = pointer.y;
     const brush = pantograph.getBrushPoint(pointer);
     lastBrush = brush;
     paintSegment(brush, brush);
@@ -149,6 +156,8 @@
   window.addEventListener("pointermove", (e) => {
     const pt = clampToBlueprint(getCanvasCoords(e));
     pointer = pt;
+    player.x = pt.x;
+    player.y = pt.y;
     if (!isDrawing) return;
 
     const brush = pantograph.getBrushPoint(pointer);
@@ -162,6 +171,19 @@
   window.addEventListener("pointerup", () => {
     isDrawing = false;
     lastBrush = null;
+  });
+
+  // Keyboard controls for the player character (WASD / Arrow keys + Space to paint)
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+      e.preventDefault();
+    }
+    player.setKey(key, true);
+  });
+
+  window.addEventListener("keyup", (e) => {
+    player.setKey(e.key, false);
   });
 
   swatches.forEach((btn) => {
@@ -411,7 +433,38 @@
     ctx.restore();
   }
 
-  function render() {
+  function render(now = performance.now()) {
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    // Update character position when keyboard keys are held
+    const menuVisible = !startScreen.classList.contains("hidden")
+      || !instructionsModal.classList.contains("hidden")
+      || !settingsModal.classList.contains("hidden")
+      || !exitScreen.classList.contains("hidden");
+
+    const keyPainting = !menuVisible && player.isPaintKeyHeld();
+    if (!menuVisible && player.update(dt, BOUNDS)) {
+      pointer = { x: player.x, y: player.y };
+    }
+
+    // Handle keyboard painting (hold Space while moving)
+    if (keyPainting) {
+      const brush = pantograph.getBrushPoint(pointer);
+      if (!wasKeyPainting || !lastBrush) {
+        paintSegment(brush, brush);
+      } else {
+        paintSegment(lastBrush, brush);
+      }
+      lastBrush = brush;
+      markCheckpointsNear(pointer.x, pointer.y);
+    } else if (wasKeyPainting && !isDrawing) {
+      lastBrush = null;
+    }
+    wasKeyPainting = keyPainting;
+
+    const activePainting = isDrawing || keyPainting;
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawBackground();
     drawBlueprintGuide();
@@ -419,9 +472,10 @@
     // Draw painted fresco strokes
     ctx.drawImage(paintLayer, 0, 0);
 
-    // Draw pantograph linkage on top
+    // Draw pantograph linkage and player character
     const brush = pantograph.getBrushPoint(pointer);
-    pantograph.draw(ctx, pointer, brush, isDrawing, pigmentColor);
+    pantograph.draw(ctx, pointer, brush, activePainting, pigmentColor);
+    player.draw(ctx, activePainting);
 
     requestAnimationFrame(render);
   }
