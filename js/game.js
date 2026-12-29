@@ -207,11 +207,20 @@
     lastBrush = null;
   });
 
-  // Keyboard controls for the player character (WASD / Arrow keys + Space to paint)
+  // Keyboard controls for the player character:
+  // WASD / Arrow keys to move, Shift for precision, Space to paint,
+  // [ / ] to adjust pantograph scale, C to clear plaster.
   window.addEventListener("keydown", (e) => {
     const key = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
       e.preventDefault();
+    }
+    if (key === "[" || key === "-") {
+      pantograph.scale = Math.max(1.4, Number((pantograph.scale - 0.05).toFixed(2)));
+    } else if (key === "]" || key === "=") {
+      pantograph.scale = Math.min(2.15, Number((pantograph.scale + 0.05).toFixed(2)));
+    } else if (key === "c") {
+      loadLevel(currentLevelIdx);
     }
     player.setKey(key, true);
   });

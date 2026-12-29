@@ -20,6 +20,10 @@ class Player {
     return Boolean(this.keys[" "]);
   }
 
+  isPrecisionHeld() {
+    return Boolean(this.keys["shift"]);
+  }
+
   update(dt, bounds) {
     let dx = 0;
     let dy = 0;
@@ -36,11 +40,12 @@ class Player {
       dx /= len;
       dy /= len;
 
-      this.x += dx * this.speed * dt;
-      this.y += dy * this.speed * dt;
+      const activeSpeed = this.isPrecisionHeld() ? this.speed * 0.42 : this.speed;
+      this.x += dx * activeSpeed * dt;
+      this.y += dy * activeSpeed * dt;
 
       if (dx !== 0) this.facing = dx > 0 ? 1 : -1;
-      this.walkCycle += dt * 10;
+      this.walkCycle += dt * (this.isPrecisionHeld() ? 5 : 10);
     } else {
       this.walkCycle *= 0.85;
     }
