@@ -641,6 +641,38 @@
       ctx.restore();
     }
 
+    // Draw moving obstacles (Level 3) and gently deflect stylus on contact
+    if (activeLevel && activeLevel.obstacles && !menuVisible) {
+      const nowSec = now / 1000;
+      for (const ob of activeLevel.obstacles) {
+        const ox = ob.cx + Math.sin(nowSec * ob.speed + ob.phase) * ob.ampX;
+        const oy = ob.cy;
+
+        ctx.save();
+        ctx.fillStyle = "rgba(156, 62, 42, 0.85)";
+        ctx.strokeStyle = "#4a2318";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(ox - ob.w / 2, oy - ob.h / 2, ob.w, ob.h, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Check collision with player drawing point
+        if (
+          !levelCompleted &&
+          !plasterDried &&
+          Math.abs(pointer.x - ox) < ob.w / 2 + 6 &&
+          Math.abs(pointer.y - oy) < ob.h / 2 + 6
+        ) {
+          const pushDir = pointer.y < oy ? -1 : 1;
+          pointer.y = oy + pushDir * (ob.h / 2 + 9);
+          player.y = pointer.y;
+          lastBrush = null;
+        }
+      }
+    }
+
     // Draw changing tide current indicator badge when active on this level
     if (activeLevel && activeLevel.tideCurrent && !menuVisible) {
       ctx.save();

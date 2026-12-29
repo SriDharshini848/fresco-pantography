@@ -48,7 +48,51 @@ window.FRESCO_LEVELS = [
     ]
   },
   {
-    name: "3. Circle",
+    name: "3. Master Mosaic & Obstacles",
+    tideCurrent: { strength: 34, freq: 1.35 },
+    dryTime: 55,
+    obstacles: [
+      { cx: 250, cy: 175, w: 38, h: 10, ampX: 68, speed: 1.4, phase: 0 },
+      { cx: 250, cy: 258, w: 34, h: 10, ampX: 64, speed: 1.8, phase: Math.PI }
+    ],
+    hint: "Master stage! Dodge moving brass bars, fight stronger tides, and complete all mosaic shapes.",
+    strokes: [
+      // Larger outer octagon mosaic frame
+      [
+        { x: 215, y: 125 },
+        { x: 285, y: 125 },
+        { x: 332, y: 172 },
+        { x: 332, y: 258 },
+        { x: 285, y: 305 },
+        { x: 215, y: 305 },
+        { x: 168, y: 258 },
+        { x: 168, y: 172 },
+        { x: 215, y: 125 }
+      ],
+      // Inner mosaic star rosette
+      [
+        { x: 250, y: 152 },
+        { x: 270, y: 196 },
+        { x: 312, y: 215 },
+        { x: 270, y: 234 },
+        { x: 250, y: 278 },
+        { x: 230, y: 234 },
+        { x: 188, y: 215 },
+        { x: 230, y: 196 },
+        { x: 250, y: 152 }
+      ],
+      // Central mosaic diamond
+      [
+        { x: 250, y: 195 },
+        { x: 270, y: 215 },
+        { x: 250, y: 235 },
+        { x: 230, y: 215 },
+        { x: 250, y: 195 }
+      ]
+    ]
+  },
+  {
+    name: "4. Circle",
     hint: "Trace slowly around the ring — hold Shift with keyboard for extra precision!",
     strokes: [
       Array.from({ length: 33 }, (_, i) => {
