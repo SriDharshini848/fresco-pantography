@@ -15,7 +15,9 @@
 
 body {
   font-family: Georgia, "Times New Roman", serif;
-  background: radial-gradient(circle at top, #f8f1e4 0%, #e7d8be 100%);
+  background:
+    radial-gradient(circle at 50% 10%, rgba(255, 224, 166, 0.55) 0%, transparent 55%),
+    linear-gradient(180deg, #3a2b26 0%, #5c3d2e 38%, #8f6041 72%, #c99768 100%);
   color: var(--ink);
   min-height: 100vh;
   display: flex;
@@ -27,10 +29,12 @@ body {
 .app-container {
   width: 100%;
   max-width: 1000px;
-  background: var(--panel);
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 14px 36px rgba(59, 47, 47, 0.14);
+  background: linear-gradient(180deg, #fdf6e7 0%, #f5e8cf 100%);
+  border: 2px solid #b58d52;
+  border-radius: 14px;
+  box-shadow:
+    0 20px 48px rgba(28, 18, 12, 0.45),
+    inset 0 0 0 1px rgba(255, 248, 228, 0.8);
   padding: 18px 22px;
   display: flex;
   flex-direction: column;

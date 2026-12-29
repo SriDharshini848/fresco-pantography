@@ -155,28 +155,164 @@
   resetBtn.addEventListener("click", () => loadLevel(currentLevelIdx));
   nextBtn.addEventListener("click", () => loadLevel(currentLevelIdx + 1));
 
-  function drawBackground() {
-    // Left blueprint parchment
-    ctx.fillStyle = "#f4ebd9";
-    ctx.fillRect(0, 0, canvas.width / 2, canvas.height);
+  function drawDome(cx, baseY, radius, height, color, ribColor) {
+    ctx.save();
+    // Main dome silhouette
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(cx - radius, baseY);
+    ctx.bezierCurveTo(
+      cx - radius, baseY - height * 0.65,
+      cx - radius * 0.45, baseY - height,
+      cx, baseY - height
+    );
+    ctx.bezierCurveTo(
+      cx + radius * 0.45, baseY - height,
+      cx + radius, baseY - height * 0.65,
+      cx + radius, baseY
+    );
+    ctx.closePath();
+    ctx.fill();
 
-    // Right wet plaster wall
-    ctx.fillStyle = "#e8dcc6";
-    ctx.fillRect(canvas.width / 2, 0, canvas.width / 2, canvas.height);
+    // Subtle ribs on the dome
+    ctx.strokeStyle = ribColor;
+    ctx.lineWidth = 1.5;
+    for (const f of [-0.65, -0.32, 0, 0.32, 0.65]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + radius * f, baseY);
+      ctx.quadraticCurveTo(cx + radius * f * 0.55, baseY - height * 0.62, cx, baseY - height);
+      ctx.stroke();
+    }
+
+    // Lantern cupola at the top
+    ctx.fillStyle = color;
+    ctx.fillRect(cx - 8, baseY - height - 20, 16, 22);
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, baseY - height - 20);
+    ctx.lineTo(cx, baseY - height - 36);
+    ctx.lineTo(cx + 10, baseY - height - 20);
+    ctx.closePath();
+    ctx.fill();
+
+    // Drum / base cylinder with arched windows
+    ctx.fillRect(cx - radius * 1.04, baseY, radius * 2.08, 42);
+    ctx.fillStyle = "rgba(255, 228, 178, 0.32)";
+    const winCount = 5;
+    for (let i = 0; i < winCount; i++) {
+      const wx = cx - radius * 0.72 + (i * radius * 1.44) / (winCount - 1);
+      ctx.beginPath();
+      ctx.arc(wx, baseY + 18, 6, Math.PI, 0);
+      ctx.lineTo(wx + 6, baseY + 32);
+      ctx.lineTo(wx - 6, baseY + 32);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawScaffolding(x, y, width, height, rows, cols) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(92, 62, 36, 0.42)";
+    ctx.lineWidth = 2;
+
+    // Vertical poles
+    for (let c = 0; c <= cols; c++) {
+      const px = x + (c * width) / cols;
+      ctx.beginPath();
+      ctx.moveTo(px, y);
+      ctx.lineTo(px, y + height);
+      ctx.stroke();
+    }
+
+    // Horizontal platforms and diagonal cross-braces
+    for (let r = 0; r <= rows; r++) {
+      const py = y + (r * height) / rows;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, py);
+      ctx.lineTo(x + width + 6, py);
+      ctx.stroke();
+
+      if (r < rows) {
+        const nextY = y + ((r + 1) * height) / rows;
+        ctx.lineWidth = 1.2;
+        for (let c = 0; c < cols; c++) {
+          const px = x + (c * width) / cols;
+          const nx = x + ((c + 1) * width) / cols;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(nx, nextY);
+          ctx.moveTo(nx, py);
+          ctx.lineTo(px, nextY);
+          ctx.stroke();
+        }
+        ctx.lineWidth = 2;
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawBackground() {
+    const mid = canvas.width / 2;
+
+    // Warm Renaissance golden-hour sky gradient across the backdrop
+    const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    sky.addColorStop(0, "#f5d7a3");
+    sky.addColorStop(0.55, "#e6b888");
+    sky.addColorStop(1, "#c89065");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Distant rolling hills
+    ctx.fillStyle = "rgba(138, 92, 62, 0.24)";
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height);
+    ctx.lineTo(0, 405);
+    ctx.quadraticCurveTo(220, 345, 480, 395);
+    ctx.quadraticCurveTo(740, 335, canvas.width, 390);
+    ctx.lineTo(canvas.width, canvas.height);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant Renaissance domes & bell tower silhouette
+    drawDome(185, 360, 72, 92, "rgba(128, 78, 52, 0.28)", "rgba(255, 224, 172, 0.24)");
+    drawDome(690, 340, 108, 138, "rgba(128, 78, 52, 0.3)", "rgba(255, 224, 172, 0.26)");
+
+    // Subtle timber scaffolding on both sides of the great domes
+    drawScaffolding(68, 250, 72, 230, 4, 2);
+    drawScaffolding(812, 210, 96, 270, 5, 2);
+
+    // Translucent parchment blueprint panel (left)
+    ctx.fillStyle = "rgba(247, 238, 217, 0.72)";
+    ctx.fillRect(14, 14, mid - 24, canvas.height - 28);
+    ctx.strokeStyle = "rgba(150, 114, 68, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(14, 14, mid - 24, canvas.height - 28);
+
+    // Translucent wet plaster fresco panel (right)
+    ctx.fillStyle = "rgba(238, 224, 198, 0.76)";
+    ctx.fillRect(mid + 10, 14, mid - 24, canvas.height - 28);
+    ctx.strokeStyle = "rgba(150, 114, 68, 0.65)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(mid + 10, 14, mid - 24, canvas.height - 28);
+
+    // Subtle inner gilt border on plaster panel
+    ctx.strokeStyle = "rgba(184, 138, 68, 0.38)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(mid + 20, 24, mid - 44, canvas.height - 48);
 
     // Center divider
-    ctx.strokeStyle = "#c7b299";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(110, 78, 48, 0.5)";
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(canvas.width / 2, 0);
-    ctx.lineTo(canvas.width / 2, canvas.height);
+    ctx.moveTo(mid, 0);
+    ctx.lineTo(mid, canvas.height);
     ctx.stroke();
 
     // Panel labels
-    ctx.fillStyle = "#7a6855";
+    ctx.fillStyle = "#5c4330";
     ctx.font = "bold 14px Georgia, serif";
-    ctx.fillText("BLUEPRINT (TRACE HERE)", 24, 30);
-    ctx.fillText("FRESCO PLASTER", canvas.width / 2 + 24, 30);
+    ctx.fillText("BLUEPRINT (TRACE HERE)", 28, 36);
+    ctx.fillText("FRESCO PLASTER", mid + 28, 36);
   }
 
   function drawBlueprintGuide() {
